@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Student Profile</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            align-items: center;
+            display: flex;
+            flex-direction: column;
+            font-family: Arial, sans-serif;
+        }
+        .profile-wrapper {
+            margin-top: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            right: 22vw;
+        }
+        .profile-container {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 4px solid #fff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            right: 1vw;
+            margin-bottom: 20px;
+            cursor: pointer;
+        }
+        .profile-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: opacity 0.3s ease;
+        }
+        .profile-container:hover .edit-icon {
+            display: block;
+            transition: opacity 0.3s ease;
+        }
+        .edit-icon {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            display: none;
+            cursor: pointer;
+            object-fit: contain;
+            transform: scale(0.6);
+        }
+        .profile-container input {
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            cursor: pointer;
+        }
+        .profile-container:hover {
+            opacity: 1;
+        }
+        .profile-container:hover input {
+            opacity: 1;
+        }
+        .profile-info {
+            margin-left: 5px;
+            display: flex;
+            flex-direction: column;
+        }
+        .name {
+            font-size: 26px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+        .name-edit-button {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        .name-edit-button-icon {
+            width: 20px;
+            height: 20px;
+            object-fit: contain;
+            transition: transform 0.2s ease;
+        }
+        .name-edit-button-icon:hover {
+            transform: scale(1.1);
+        }
+        .email {
+            font-size: 16px;
+            color: gray;
+        }
+
+        .background-divider {
+            position: absolute;
+            top: 36%;
+            left: 50%;
+            width: 100vw;
+            height: 1px;
+            background-color: gray;
+            z-index: -1;
+            transform: translateX(-50%);
+        }
+        .reservations-title {
+            width: 80%;
+            max-width: 900px;
+            text-align: left;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            position: relative;
+            left: -10px;
+            color: rgba(0, 0, 0, 0.737);
+        }
+        .outer-container {
+            width: 80%;
+            max-width: 900px;
+            overflow-x: auto;
+            border-radius: 10px;
+            background: rgb(70, 125, 209);
+            border: 2px solid #ccc;
+            border-radius: 10px;
+            white-space: nowrap;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            margin-bottom: 25px;
+        }
+        .reservations-space {
+            display: flex;
+            gap: 20px;
+        }
+        .reservation-box {
+            min-width: 250px;
+            min-height: 150px;
+            padding: 15px;
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border: 1px solid #ddd;
+            display: flex;
+            flex-direction: column;
+            justify-content: left;
+            text-align: left;
+        }
+        .buttons-container {
+            display: flex;
+            gap: 5px;
+            margin-top: 10px;
+        }
+        .edit-button, .cancel-button {
+            padding: 8px 12px;
+            font-size: 14px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+        
+        .edit-button {
+            background-color: rgb(0, 145, 255);
+            color: white;
+        }
+        
+        .cancel-button {
+            background-color: rgb(48, 48, 48);
+            color: white;
+        }
+        
+        .edit-button:hover {
+            background-color: rgb(0, 25, 180);
+            transform: scale(1.05);
+        }
+        
+        .cancel-button:hover {
+            background-color: rgb(70, 70, 70);
+            transform: scale(1.05);
+        }
+        
+        .edit-button:active, .cancel-button:active {
+            transform: scale(0.95);
+        }
+        .scroll-container::-webkit-scrollbar {
+            height: 8px;
+        }
+        .scroll-container::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 5px;
+        }
+        .scroll-container::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+        .edit-overlay {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            z-index: 1001;
+            width: 300px;
+        }
+        .edit-overlay h2 {
+            margin-top: 0;
+        }
+        .edit-overlay label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .edit-overlay input, .edit-overlay select {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .edit-overlay button {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        .edit-overlay button.confirm {
+            background-color: rgb(0, 145, 255);
+            color: white;
+        }
+        .edit-overlay button.cancel {
+            background-color: rgb(48, 48, 48);
+            color: white;
+        }
+
+    </style>
+</head>
+
+<body>
+    
+    <nav class="navbar navbar-expand-lg navbar-light bg-light fixed-top">
+        <div class="container-fluid">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <a class="navbar-brand text-uppercase" href="home.html">
+                    <i class="bi bi-laptop" style="font-size: 2rem;"></i>
+                </a>
+                <ul class="navbar-nav text-uppercase">
+                    <li class="nav-item"><a class="nav-link" href="home.html">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" onclick="handleViewLabs()">View Labs</a></li>
+                </ul>
+            </div>
+
+            <div class="d-lg-flex ms-auto">
+                <form class="d-flex">
+                    <input class="form-control me-2" type="search" aria-label="Search" placeholder="Search for user...">
+                    <button class="btn btn-outline-primary text-uppercase" type="submit">Search</button>
+                </form>
+                
+                <ul class="navbar-nav ms-3">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="profile-link" onclick="handleProfile()">
+                            <i class="bi bi-person-circle" style="font-size: 1.5rem;"></i>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+
+    <div class="profile-section">
+        <div class="profile-wrapper">
+            <div class="profile-container">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/a/ac/Default_pfp.jpg?20200418092106" alt="Profile Picture">
+                <img class="edit-icon" src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Edit_icon_%28the_Noun_Project_30184%29.svg/150px-Edit_icon_%28the_Noun_Project_30184%29.svg.png" alt="Edit Icon">
+            </div>
+            <div class="profile-info">
+                <div class="name">First Name Last Name
+                    <button class="name-edit-button">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Edit_icon_%28the_Noun_Project_30184%29.svg/150px-Edit_icon_%28the_Noun_Project_30184%29.svg.png" alt="Edit Icon" class="name-edit-button-icon">
+                    </button>
+                </div>
+                <div class="email">Student | email@dlsu.edu.ph</div>
+            </div>
+        </div>
+         <div class="background-divider"></div>
+    </div>
+
+    <div class="reservations-title">Reservations</div>
+
+    <div class="outer-container">
+        <div class="reservations-space">
+            <div class="reservation-box">
+                <p><strong>Lab: </strong>Turing</p>
+                <p><strong>Date: </strong>02-03-2025</p>
+                <p><strong>Time: </strong>14:30-16:00</p>
+                <p><strong>Seats: </strong>1</p>
+                <p><strong>Requested: </strong>02-06-2025 10:00</p>
+                <div class="buttons-container">
+                    <button class="edit-button" onclick="openEditOverlay(this)">Edit</button>
+                    <button class="cancel-button">Cancel</button>
+                </div>
+            </div>
+            <div class="reservation-box">
+                <p><strong>Lab: </strong>Lovelace</p>
+                <p><strong>Date: </strong>02-04-2025</p>
+                <p><strong>Time: </strong>11:00-12:30</p>
+                <p><strong>Seats: </strong>1</p>
+                <p><strong>Requested: </strong>02-06-2025 10:00</p>
+                <div class="buttons-container">
+                    <button class="edit-button" onclick="openEditOverlay(this)">Edit</button>
+                    <button class="cancel-button">Cancel</button>
+                </div>
+            </div>
+            <div class="reservation-box">
+                <p><strong>Lab: </strong>Gosling</p>
+                <p><strong>Date: </strong>02-05-2025</p>
+                <p><strong>Time: </strong>09:30-10:30</p>
+                <p><strong>Seats: </strong>1</p>
+                <p><strong>Requested: </strong>02-06-2025 10:00</p>
+                <div class="buttons-container">
+                    <button class="edit-button" onclick="openEditOverlay(this)">Edit</button>
+                    <button class="cancel-button">Cancel</button>
+                </div>
+            </div>
+            <div class="reservation-box">
+                <p><strong>Lab: </strong>Gosling</p>
+                <p><strong>Date: </strong>02-06-2025</p>
+                <p><strong>Time: </strong>12:30-14:30</p>
+                <p><strong>Seats: </strong>1</p>
+                <p><strong>Requested: </strong>02-06-2025 10:00</p>
+                <div class="buttons-container">
+                    <button class="edit-button" onclick="openEditOverlay(this)">Edit</button>
+                    <button class="cancel-button">Cancel</button>
+                </div>
+            </div>
+            <div class="reservation-box">
+                <p><strong>Lab: </strong>Lovelace</p>
+                <p><strong>Date: </strong>02-07-2025</p>
+                <p><strong>Time: </strong>07:00-08:30</p>
+                <p><strong>Seats: </strong>1</p>
+                <p><strong>Requested: </strong>02-06-2025 10:00</p>
+                <div class="buttons-container">
+                    <button class="edit-button" onclick="openEditOverlay(this)">Edit</button>
+                    <button class="cancel-button">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+    <div class="edit-overlay" id="edit-overlay">
+        <h2>Edit Reservation</h2>
+        <label for="edit-lab">Lab:</label>
+        <select id="edit-lab">
+            <option value="Turing">Turing</option>
+            <option value="Lovelace">Lovelace</option>
+            <option value="Gosling">Gosling</option>
+        </select>
+        <label for="edit-date">Date:</label>
+        <input type="date" id="edit-date">
+        <label for="edit-time">Time:</label>
+        <input type="time" id="edit-time">
+        <button class="confirm" onclick="confirmEdit()">Confirm</button>
+        <button class="cancel" onclick="closeEditOverlay()">Cancel</button>
+    </div>
+
+    <div class = "buttons-container">
+        <button class="edit-button" onclick="logout()">Logout</button>
+        <button class="cancel-button" onclick = "deleteAccount()">Delete Account</button>
+        <button class="cancel-button" onclick = "profileTechnician()">View Technician's Profile</button>
+    </div>
+
+    <script>
+        let selectedReservation = null;
+
+        function openEditOverlay(button) {
+            const reservationBox = button.closest('.reservation-box');
+            const lab = reservationBox.querySelector('p:nth-child(1)').textContent.replace('Lab: ', '');
+            const date = reservationBox.querySelector('p:nth-child(2)').textContent.replace('Date: ', '');
+            const time = reservationBox.querySelector('p:nth-child(3)').textContent.replace('Time: ', '');
+
+            document.getElementById('edit-lab').value = lab;
+            document.getElementById('edit-date').value = date;
+            document.getElementById('edit-time').value = time.split('-')[0];
+
+            document.getElementById('overlay').style.display = 'block';
+            document.getElementById('edit-overlay').style.display = 'block';
+
+            selectedReservation = reservationBox;
+        }
+
+        function closeEditOverlay() {
+            document.getElementById('overlay').style.display = 'none';
+            document.getElementById('edit-overlay').style.display = 'none';
+            selectedReservation = null;
+        }
+
+        function confirmEdit() {
+            const newLab = document.getElementById('edit-lab').value;
+            const newDate = document.getElementById('edit-date').value;
+            const newTime = document.getElementById('edit-time').value;
+
+            if (selectedReservation) {
+                selectedReservation.querySelector('p:nth-child(1)').textContent = `Lab: ${newLab}`;
+                selectedReservation.querySelector('p:nth-child(2)').textContent = `Date: ${newDate}`;
+                selectedReservation.querySelector('p:nth-child(3)').textContent = `Time: ${newTime}-${newTime + 1}:30`;
+
+                const isSlotAvailable = true;
+                if (isSlotAvailable) {
+                    alert('Reservation updated successfully!');
+                } else {
+                    alert('The selected time slot is not available.');
+                }
+            }
+
+            closeEditOverlay();
+        }
+
+        function logout() {
+            window.location.href = 'home.html';
+        }
+
+        function handleViewLabs() {
+            window.location.href = 'slots_page.html';
+        }
+
+        function handleProfile() {
+            window.location.href = 'profile.html';
+        }
+
+        function isLoggedIn() {
+            return localStorage.getItem('isLoggedIn') === 'true';
+        }
+
+        function profileTechnician() {
+            window.location.href = "profileTechnician.html";
+        }
+
+        function deleteAccount() {
+            let modal = document.createElement("div");
+            modal.style.position = "fixed";
+            modal.style.top = "0";
+            modal.style.left = "0";
+            modal.style.width = "100%";
+            modal.style.height = "100%";
+            modal.style.backgroundColor = "rgba(0, 0, 0, 0.5)";
+            modal.style.display = "flex";
+            modal.style.justifyContent = "center";
+            modal.style.alignItems = "center";
+            modal.style.zIndex = "1000";
+        
+            let modalContent = document.createElement("div");
+            modalContent.style.backgroundColor = "white";
+            modalContent.style.padding = "20px";
+            modalContent.style.borderRadius = "10px";
+            modalContent.style.textAlign = "center";
+            modalContent.style.boxShadow = "0px 4px 6px rgba(0,0,0,0.1)";
+            
+            modalContent.innerHTML = `
+                <p><strong>Deleting your account means cancelling all your current reservations.</strong></p>
+                <button id="confirmDelete" style="background: red; color: white; padding: 10px; border: none; margin-right: 10px; cursor: pointer;">Confirm</button>
+                <button id="cancelDelete" style="background: gray; color: white; padding: 10px; border: none; cursor: pointer;">Cancel</button>
+            `;
+        
+            modal.appendChild(modalContent);
+            document.body.appendChild(modal);
+        
+
+            document.getElementById("confirmDelete").addEventListener("click", function () {
+                alert("Account deleted successfully."); // Replace this with actual delete logic
+                document.body.removeChild(modal);
+            });
+        
+            document.getElementById("cancelDelete").addEventListener("click", function () {
+                document.body.removeChild(modal);
+            });
+        }
+        
+    </script>
+</body>
+</html>
